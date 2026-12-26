@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑暗三角人格測驗</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{font-family:"Microsoft JhengHei",sans-serif;background:#111;color:#eee;margin:0;padding:20px}
+.wrap{max-width:640px;margin:auto}h1{text-align:center}
+.card{background:#1d1d1d;border:1px solid #333;border-radius:14px;padding:18px;margin:14px 0}
+button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:17px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:#262626;color:#eee;margin:8px 0}
+.opt:hover{background:#3b2d5c}.bar{height:14px;background:#333;border-radius:7px;overflow:hidden}
+.fill{height:100%}.small{color:#aaa;font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>🌑 黑暗三角人格測驗</h1>
+<div id="app"></div>
+<p class="small">27 題，約 3 分鐘。測量自戀、權謀、病態三個面向。本測驗為自我探索娛樂用途，不是心理診斷；分數高低不代表好壞，每個人都有這三種特質，只是程度不同。</p>
+</div>
+<script>
+const Q=[
+["我喜歡成為眾人注目的焦點","n"],["我覺得自己比大多數人更特別","n"],["別人應該多給我一些尊重和讚美","n"],["我常幻想自己獲得巨大的成功或名聲","n"],["被批評時，我會非常在意、難以釋懷","n"],["我喜歡談論自己的成就","n"],["我覺得自己值得擁有最好的東西","n"],["在團體中，我自然想擔任領導者","n"],["別人羨慕我，讓我感到滿足","n"],
+["為了達成目標，適度隱藏真實想法是必要的","m"],["我會先摸清別人的弱點，再決定怎麼相處","m"],["說話保留三分，才不會被別人利用","m"],["我擅長讓別人照我的意思做事","m"],["在談判中，我會先想好對方的底線","m"],["我認為大多數人都是自私的","m"],["承諾可以視情況調整，不必太死板","m"],["我會刻意經營人脈，以備將來有用","m"],["直接說出全部真相，往往對自己不利","m"],
+["我做事比較衝動，不太考慮後果","p"],["別人的感受，很少影響我的決定","p"],["我喜歡刺激和冒險的活動","p"],["我不太會因為傷害別人而感到愧疚","p"],["規則是給別人遵守的，我可以例外","p"],["我很容易感到無聊，需要新鮮感","p"],["報復一個得罪我的人，我不會手軟","p"],["我認為弱肉強食是自然的道理","p"],["我常憑一時興起做決定","p"]];
+const LABEL={n:"自戀",m:"權謀",p:"病態"};
+const DESC={n:"重視自我價值與他人肯定，喜歡被看見。適度是自信與領導力，過高容易對批評敏感、忽略他人感受。",m:"善於策略思考與看人，重視結果。適度是處世圓融，過高容易不信任他人、關係變得功利。",p:"衝動、追求刺激、情緒反應較淡。適度是果斷敢冒險，過高容易忽略後果與他人感受。"};
+let i=0,ans=[];
+const app=document.getElementById('app');
+function start(){i=0;ans=[];render();}
+function render(){
+ if(i>=Q.length)return result();
+ app.innerHTML=`<div class="card"><p class="small">第 ${i+1} / ${Q.length} 題</p><h3>${Q[i][0]}</h3>`+
+ ["非常不同意","不同意","普通","同意","非常同意"].map((t,v)=>`<button class="opt" onclick="pick(${v+1})">${t}</button>`).join('')+"</div>";
+}
+function pick(v){ans.push(v);i++;render();}
+function result(){
+ const s={n:0,m:0,p:0};Q.forEach((q,idx)=>s[q[1]]+=ans[idx]);
+ const pct=k=>Math.round((s[k]-9)/36*100);
+ const cx=160,cy=150,R=110;
+ const pt=(k,ang)=>{const r=R*pct(k)/100;return (cx+r*Math.cos(ang))+","+(cy+r*Math.sin(ang));};
+ const grid=[0.25,0.5,0.75,1].map(f=>`<polygon points="${[-90,30,150].map(a=>{const r=R*f,rad=a*Math.PI/180;return (cx+r*Math.cos(rad))+","+(cy+r*Math.sin(rad));}).join(' ')}" fill="none" stroke="#444"/>`).join('');
+ app.innerHTML=`<div class="card"><h3 style="text-align:center">你的黑暗三角</h3>
+ <svg viewBox="0 0 320 300" style="width:100%">${grid}
+ <polygon points="${pt('n',-Math.PI/2)} ${pt('m',Math.PI/6)} ${pt('p',5*Math.PI/6)}" fill="rgba(124,58,237,.45)" stroke="#a78bfa" stroke-width="2"/>
+ <text x="160" y="22" fill="#eee" text-anchor="middle">自戀 ${pct('n')}</text>
+ <text x="292" y="245" fill="#eee" text-anchor="middle">權謀 ${pct('m')}</text>
+ <text x="28" y="245" fill="#eee" text-anchor="middle">病態 ${pct('p')}</text></svg>`+
+ ['n','m','p'].map(k=>`<p><b>${LABEL[k]}：${pct(k)} 分</b></p><div class="bar"><div class="fill" style="width:${pct(k)}%;background:${k=='n'?'#f59e0b':k=='m'?'#7c3aed':'#ef4444'}"></div></div><p class="small">${DESC[k]}</p>`).join('')+
+ `<p style="text-align:center"><button onclick="start()">再測一次</button></p></div>`;
+}
+app.innerHTML=`<div class="card" style="text-align:center"><p>🌑 自戀 × 權謀 × 病態</p><p class="small">憑直覺作答，沒有對錯。</p><button onclick="start()">開始測驗</button></div>`;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
